@@ -42,8 +42,8 @@ jobs:
       weekly: ${{ steps.plan.outputs.weekly }}
       contracts_only: ${{ steps.plan.outputs.contracts_only }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .local/test-map
           key: test-map-main-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -53,7 +53,7 @@ jobs:
           if [ -d .local/test-map ]; then
             cp -R .local/test-map .local/main-map
           fi
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         with:
           path: .local/test-map
@@ -69,7 +69,7 @@ jobs:
           if [ -f .local/baseline/uv.lock ]; then
             cp .local/baseline/uv.lock uv.lock
           fi
-      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ github.event_name == 'pull_request' && steps.baseline.outputs.pinned == 'true' && steps.baseline.outputs.python || '3.12' }}
           enable-cache: true
@@ -94,7 +94,7 @@ jobs:
         env:
           MODE: ${{ github.event_name == 'schedule' && 'weekly' || inputs.mode || (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-tests')) && 'full' || 'selected' }}
         run: uv run --no-sync python tools/test_selection.py ci-plan --baseline .local/baseline --output .local/ci-plan --mode "$MODE"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: test-plan
           path: .local/ci-plan
@@ -106,7 +106,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup-tests
         with:
           python-version: ${{ needs.plan.outputs.python }}
@@ -156,7 +156,7 @@ jobs:
       - name: Check the unchanged portable per-case budget
         if: ${{ !cancelled() && needs.plan.outputs.contracts_only == 'true' && hashFiles('.local/selected-junit.xml') != '' }}
         run: uv run --no-sync python tools/check_test_durations.py .local/selected-junit.xml --selection-plan .local/ci-plan/plan.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() && needs.plan.outputs.contracts_only == 'true' }}
         with:
           name: test-parts-0
@@ -175,7 +175,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup-tests
         with:
           python-version: ${{ needs.plan.outputs.python }}
@@ -188,7 +188,7 @@ jobs:
       - name: Check the unchanged portable per-case budget
         if: ${{ !cancelled() && hashFiles('.local/selected-junit.xml') != '' }}
         run: uv run --no-sync python tools/check_test_durations.py .local/selected-junit.xml --selection-plan .local/ci-plan/plan.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() }}
         with:
           name: test-parts-${{ matrix.shard }}
@@ -209,7 +209,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup-tests
         with:
           python-version: ${{ needs.plan.outputs.python }}
@@ -218,7 +218,7 @@ jobs:
           PRINTER: ${{ matrix.printer }}
           SET: ${{ matrix.set }}
         run: uv run --no-sync python tools/publish_guard.py fingerprints --printer "$PRINTER" --set "$SET" --output ".local/publish/$PRINTER-$SET"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: publish-${{ matrix.printer }}-${{ matrix.set }}
           path: .local/publish
@@ -251,24 +251,24 @@ jobs:
             success | skipped) ;;
             *) echo "::error::publish: $PUBLISH"; exit 1 ;;
           esac
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: test-plan
           path: .local/ci-plan
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: test-parts-*
           path: .local/parts
           merge-multiple: true
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         if: needs.plan.outputs.weekly == 'true'
         with:
           pattern: publish-*
           path: .local/publish
           merge-multiple: true
       - run: cp .local/ci-plan/uv.lock uv.lock
-      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ needs.plan.outputs.python }}
           enable-cache: false
@@ -276,14 +276,14 @@ jobs:
         env:
           APPROVAL: ${{ inputs.approve_fingerprints }}
         run: uv run --no-project python tools/test_selection.py ci-complete --plan .local/ci-plan --parts .local/parts --publish .local/publish --approve "$APPROVAL" --output .local/test-map
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() && hashFiles('.local/fingerprint-report.json') != '' }}
         with:
           name: fingerprint-report
           path: .local/fingerprint-report.json
           include-hidden-files: true
           retention-days: 90
-      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .local/test-map
           key: test-map-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

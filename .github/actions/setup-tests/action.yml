@@ -7,13 +7,13 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
       with:
         name: test-plan
         path: .local/ci-plan
     - shell: bash
       run: cp .local/ci-plan/uv.lock uv.lock
-    - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         python-version: ${{ inputs.python-version }}
         enable-cache: true
