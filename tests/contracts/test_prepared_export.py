@@ -8,8 +8,8 @@ from zipfile import ZipFile
 import numpy as np
 import pytest
 from build123d import Axis, Box, Location, Shape, Vector, import_step
-from OCP.BRep import BRep_Tool
-from OCP.TopLoc import TopLoc_Location
+from nanocct.BRep import BRep_Tool
+from nanocct.TopLoc import TopLoc_Location
 
 from cargo_grid import BuildVolume, export, prepared
 from cargo_grid.export import BambuSettings, Material, export_job, write_3mf

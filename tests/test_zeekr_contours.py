@@ -3,7 +3,7 @@
 import pytest
 from build123d import Axis, Edge, GeomType, Location, Solid, Wire
 from local_geometry import bounded_distance, clipped_pair
-from OCP.BRepAdaptor import BRepAdaptor_Surface
+from nanocct.BRepAdaptor import BRepAdaptor_Surface
 from zeekr_assembly import assemble_rear_panel
 
 from cargo_grid.interfaces import make_plug

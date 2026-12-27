@@ -9,8 +9,8 @@ from zipfile import ZipFile
 
 import pytest
 from build123d import Axis, Edge, GeomType, Location, Part, Solid, Vector
-from OCP.BRepAdaptor import BRepAdaptor_Surface
-from OCP.Precision import Precision
+from nanocct.BRepAdaptor import BRepAdaptor_Surface
+from nanocct.Precision import Precision
 
 from cargo_grid import BuildVolume, Interface, Tile, make_tile
 from cargo_grid.accessories import (

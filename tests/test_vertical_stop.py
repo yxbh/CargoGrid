@@ -7,12 +7,14 @@ from zipfile import ZipFile
 
 import pytest
 from build123d import Axis, GeomType, Location, Part, Solid, Vector, export_step, import_step
-from OCP.BRep import BRep_Tool
-from OCP.collections import IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher
-from OCP.Precision import Precision
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
-from OCP.TopExp import TopExp
-from OCP.TopoDS import TopoDS
+from nanocct import TopoDS
+from nanocct.BRep import BRep_Tool
+from nanocct.NCollection import NCollection_IndexedDataMap, NCollection_List
+from nanocct.Precision import Precision
+from nanocct.TopAbs import TopAbs_EDGE, TopAbs_FACE
+from nanocct.TopExp import TopExp
+from nanocct.TopoDS import TopoDS_Shape
+from nanocct.TopTools import TopTools_ShapeMapHasher
 
 from cargo_grid import BuildVolume
 from cargo_grid.accessories import (
@@ -31,6 +33,10 @@ from cargo_grid.cli import main
 from cargo_grid.export import BambuSettings, Material, write_3mf
 from cargo_grid.jobs import Job
 from cargo_grid.meshes import checked_mesh
+
+EdgeFaceMap = NCollection_IndexedDataMap[
+    TopoDS_Shape, NCollection_List[TopoDS_Shape], TopTools_ShapeMapHasher
+]
 
 CASES = [
     (1, 1, 60, 138018.07378332317, 135.65095768561332, 4385.433372204407),
@@ -53,7 +59,7 @@ def symmetric_difference(a, b) -> float:
 
 
 def edge_continuities(shape) -> list[str]:
-    ancestors = IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher()
+    ancestors = EdgeFaceMap()
     TopExp.MapShapesAndAncestors_s(shape.wrapped, TopAbs_EDGE, TopAbs_FACE, ancestors)
     result = []
     for edge in shape.edges():

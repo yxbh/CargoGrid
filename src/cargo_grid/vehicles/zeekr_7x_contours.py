@@ -5,7 +5,6 @@ from copy import deepcopy
 from dataclasses import InitVar, dataclass, field, replace
 from functools import lru_cache
 from hashlib import sha256
-from io import BytesIO
 from math import atan, ceil, isfinite, sqrt, tan
 
 import numpy as np
@@ -21,9 +20,9 @@ from build123d import (
     Wire,
     section,
 )
-from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet2d
-from OCP.BRepTools import BRepTools
-from OCP.Precision import Precision
+from nanocct.BRepFilletAPI import BRepFilletAPI_MakeFillet2d
+from nanocct.BRepTools import BRepTools
+from nanocct.Precision import Precision
 from scipy.interpolate import CubicHermiteSpline, PchipInterpolator
 
 from cargo_grid.accessories import (
@@ -286,12 +285,11 @@ class ContourOutline:
         if face.center().Z != 0:
             wire = wire.moved(Location((0, 0, -face.center().Z)))
             face = Face(wire)
-        stream = BytesIO()
-        BRepTools.Write_s(wire.wrapped, stream)
+        brep = BRepTools.Write_s(wire.wrapped)
         bounds = wire.bounding_box()
         object.__setattr__(self, "_wire", wire)
         object.__setattr__(self, "_face", face)
-        object.__setattr__(self, "digest", sha256(stream.getvalue()).hexdigest())
+        object.__setattr__(self, "digest", sha256(brep.encode()).hexdigest())
         object.__setattr__(
             self, "bounds_mm", (bounds.min.X, bounds.min.Y, bounds.max.X, bounds.max.Y)
         )
@@ -738,7 +736,7 @@ def _variable_ramp(
     if len(x_runs) < 2 or any(b[0] <= a[0] for a, b in zip(x_runs, x_runs[1:])):
         raise ValueError("variable ramp sections require increasing x positions")
     wires = [_ramp_profile_wire(x, run, interface, y_offset=y_offset) for x, run in x_runs]
-    return Part(Solid.make_loft(wires, ruled=True).wrapped)
+    return Part(Solid.loft(wires, ruled=True).wrapped)
 
 
 def _ramp_carrier_run_mm(run: float) -> float:

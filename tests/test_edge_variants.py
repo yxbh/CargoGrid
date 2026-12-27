@@ -8,8 +8,8 @@ import pytest
 from build123d import Axis, Box, GeomType, Location, Part, Vector
 from local_geometry import bounded_distance, clipped_pair
 from local_geometry import prepared_contains as _prepared_assembly_contains
-from OCP.BRepAdaptor import BRepAdaptor_Surface
-from OCP.BRepClass3d import BRepClass3d_SolidClassifier
+from nanocct.BRepAdaptor import BRepAdaptor_Surface
+from nanocct.BRepClass3d import BRepClass3d_SolidClassifier
 
 from cargo_grid import BuildVolume, Interface, Tile, make_tile
 from cargo_grid.accessories import Accessory, accessory_datums, make_accessory

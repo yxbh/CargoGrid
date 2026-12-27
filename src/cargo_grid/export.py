@@ -14,9 +14,9 @@ from xml.sax.saxutils import quoteattr
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from build123d import PrecisionMode, Shape, export_step, import_step
-from OCP.BRepGProp import BRepGProp
-from OCP.GProp import GProp_GProps
-from OCP.Precision import Precision
+from nanocct.BRepGProp import BRepGProp
+from nanocct.GProp import GProp_GProps
+from nanocct.Precision import Precision
 
 from cargo_grid._version import __version__
 from cargo_grid.accessories import (

@@ -43,14 +43,14 @@ from build123d import (
     Pos,
     ShapeList,
 )
-from OCP.BRep import BRep_Tool
-from OCP.BRepAdaptor import BRepAdaptor_Surface
-from OCP.OCP.collections import (
-    IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher,
-)
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
-from OCP.TopExp import TopExp
-from OCP.TopoDS import TopoDS
+from nanocct import TopoDS
+from nanocct.BRep import BRep_Tool
+from nanocct.BRepAdaptor import BRepAdaptor_Surface
+from nanocct.NCollection import NCollection_IndexedDataMap, NCollection_List
+from nanocct.TopAbs import TopAbs_EDGE, TopAbs_FACE
+from nanocct.TopExp import TopExp
+from nanocct.TopoDS import TopoDS_Shape
+from nanocct.TopTools import TopTools_ShapeMapHasher
 
 from cargo_grid import AdjustableStopSpec, adjustable_stop_export
 from cargo_grid.accessories import make_bidirectional_panel_connector
@@ -99,6 +99,10 @@ from cargo_grid.plates import (
 )
 from cargo_grid.printers import H2D, X2D
 from cargo_grid.tiles import make_tile
+
+EdgeFaceMap = NCollection_IndexedDataMap[
+    TopoDS_Shape, NCollection_List[TopoDS_Shape], TopTools_ShapeMapHasher
+]
 
 
 @pytest.fixture(scope="module")
@@ -816,7 +820,7 @@ def test_plain_front_centre_guides_bound_rigid_yaw_without_preloading_fingers(st
     ]
     if len(front_faces) != 1:
         raise ValueError("base front is split into more than one planar face")
-    edge_faces = IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher()
+    edge_faces = EdgeFaceMap()
     TopExp.MapShapesAndAncestors_s(base.wrapped, TopAbs_EDGE, TopAbs_FACE, edge_faces)
 
     def continuity_for(edge) -> str:

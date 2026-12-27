@@ -4,10 +4,10 @@ from math import cos, radians, sqrt
 
 import pytest
 from build123d import GeomType, Location, Part, Solid, Vector, export_step, import_step
-from OCP.BRepAdaptor import BRepAdaptor_Surface
-from OCP.BRepGProp import BRepGProp
-from OCP.GProp import GProp_GProps
-from OCP.Precision import Precision
+from nanocct.BRepAdaptor import BRepAdaptor_Surface
+from nanocct.BRepGProp import BRepGProp
+from nanocct.GProp import GProp_GProps
+from nanocct.Precision import Precision
 
 from cargo_grid.accessories import (
     Accessory,

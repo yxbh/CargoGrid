@@ -18,7 +18,7 @@ from math import atan, degrees, sqrt, tan
 from typing import Literal
 
 from build123d import Axis, Edge, Face, GeomType, Location, Part, Solid, Vector, Wire
-from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
+from nanocct.BRepFilletAPI import BRepFilletAPI_MakeFillet
 
 from cargo_grid.interfaces import (
     dovetail_face,
@@ -685,7 +685,7 @@ def _bidirectional_panel_post(interface: Interface = Interface()) -> Part:
         transition_start + PANEL_ROOT_OVERLAP_MM,
     ).moved(Location((0, 0, -PANEL_ROOT_OVERLAP_MM)))
     transition = Part(
-        Solid.make_loft(
+        Solid.loft(
             [
                 narrow_profile.outer_wire().moved(Location((0, 0, transition_start))),
                 x_profile(interface, plug=True).outer_wire().moved(Location((0, 0, tip_start))),

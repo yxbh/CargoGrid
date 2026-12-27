@@ -6,7 +6,7 @@ from math import cos, radians, sin
 
 import numpy as np
 from build123d import Shape
-from OCP.BRepTools import BRepTools
+from nanocct.BRepTools import BRepTools
 
 from cargo_grid.meshes import checked_mesh
 from cargo_grid.packing import PACKING_ROTATIONS
