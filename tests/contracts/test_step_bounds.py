@@ -4,7 +4,7 @@ from collections import Counter
 
 import pytest
 from build123d import Box, Location, PrecisionMode, import_step
-from OCP.Precision import Precision
+from nanocct.Precision import Precision
 
 from cargo_grid import export
 

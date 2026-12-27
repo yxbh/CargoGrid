@@ -16,8 +16,8 @@ from build123d import (
     export_step,
     import_step,
 )
-from OCP.BRepAdaptor import BRepAdaptor_Surface
-from OCP.Precision import Precision
+from nanocct.BRepAdaptor import BRepAdaptor_Surface
+from nanocct.Precision import Precision
 
 from cargo_grid import BuildVolume, Interface, Tile, make_tile
 from cargo_grid.accessories import (

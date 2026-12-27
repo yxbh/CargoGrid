@@ -5,14 +5,14 @@ from dataclasses import replace
 from math import atan2, degrees
 
 from build123d import Align, Axis, Box, Compound, Face, GeomType, Location, Part, Plane, section
-from OCP.BRep import BRep_Tool
-from OCP.BRepAdaptor import BRepAdaptor_Surface
-from OCP.OCP.collections import (
-    IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher,
-)
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
-from OCP.TopExp import TopExp
-from OCP.TopoDS import TopoDS
+from nanocct import TopoDS
+from nanocct.BRep import BRep_Tool
+from nanocct.BRepAdaptor import BRepAdaptor_Surface
+from nanocct.NCollection import NCollection_IndexedDataMap, NCollection_List
+from nanocct.TopAbs import TopAbs_EDGE, TopAbs_FACE
+from nanocct.TopExp import TopExp
+from nanocct.TopoDS import TopoDS_Shape
+from nanocct.TopTools import TopTools_ShapeMapHasher
 
 from cargo_grid import AdjustableStopSpec
 from cargo_grid.accessories import make_bidirectional_panel_connector
@@ -28,6 +28,10 @@ from cargo_grid.adjustable_stop import (
     _outer_finger,
     _rack_tooth,
 )
+
+EdgeFaceMap = NCollection_IndexedDataMap[
+    TopoDS_Shape, NCollection_List[TopoDS_Shape], TopTools_ShapeMapHasher
+]
 
 PART_NAMES = ("fixed_base", "moving_wall", "keeper")
 CONNECTOR_PROOF_TOLERANCE_MM = 1e-05
@@ -65,7 +69,7 @@ def _cylindrical_radius_counts(shape) -> dict[str, int]:
 
 
 def _edge_continuity_counts(shape) -> dict[str, int]:
-    edge_faces = IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher()
+    edge_faces = EdgeFaceMap()
     TopExp.MapShapesAndAncestors_s(shape.wrapped, TopAbs_EDGE, TopAbs_FACE, edge_faces)
     counts = Counter()
     for index in range(1, edge_faces.Extent() + 1):

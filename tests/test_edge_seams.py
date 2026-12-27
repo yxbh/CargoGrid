@@ -11,7 +11,7 @@ from functools import lru_cache
 import pytest
 from build123d import Axis, GeomType, Location, Vector
 from local_geometry import through_open_area
-from OCP.BRepAdaptor import BRepAdaptor_Surface
+from nanocct.BRepAdaptor import BRepAdaptor_Surface
 
 from cargo_grid import Interface, Tile, make_tile
 from cargo_grid.accessories import (

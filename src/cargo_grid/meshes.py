@@ -6,11 +6,11 @@ from pathlib import Path
 
 import numpy as np
 from build123d import Compound, Shape, Vector
-from OCP.BRep import BRep_Tool
-from OCP.BRepMesh import BRepMesh_IncrementalMesh
-from OCP.Precision import Precision
-from OCP.TopAbs import TopAbs_REVERSED
-from OCP.TopLoc import TopLoc_Location
+from nanocct.BRep import BRep_Tool
+from nanocct.BRepMesh import BRepMesh_IncrementalMesh
+from nanocct.Precision import Precision
+from nanocct.TopAbs import TopAbs_REVERSED
+from nanocct.TopLoc import TopLoc_Location
 from scipy.spatial import cKDTree
 
 
@@ -131,20 +131,21 @@ def checked_mesh(shape: Shape) -> tuple[np.ndarray, np.ndarray, dict]:
                 raise ValueError(f"unmeshed nondegenerate face: area {face.area:g} mm2")
             skipped.append(face.area)
             continue
-        node = poly.Node
-        nodes = range(1, poly.NbNodes() + 1)
-        # An identity location leaves gp_Pnt coordinates unchanged, so skip the no-op transform.
+        # Copy the kernel's arrays: the views would not survive clearing the triangulation.
         if location.IsIdentity():
-            face_points = [node(i).Coord() for i in nodes]
+            face_points = np.array(poly.InternalNodes())
         else:
-            transformation = location.Transformation()
-            face_points = [node(i).Transformed(transformation).Coord() for i in nodes]
-        if face_points:
-            points.append(np.array(face_points))
-        triangle = poly.Triangle
-        face_triangles = [triangle(i).Get() for i in range(1, poly.NbTriangles() + 1)]
-        if face_triangles:
-            face_triangles = np.array(face_triangles, dtype=np.int64)
+            node, transformation = poly.Node, location.Transformation()
+            face_points = np.array(
+                [
+                    node(i).Transformed(transformation).Coord__float__float__float()
+                    for i in range(1, poly.NbNodes() + 1)
+                ]
+            )
+        if len(face_points):
+            points.append(face_points)
+        face_triangles = np.array(poly.InternalTriangles(), dtype=np.int64)
+        if len(face_triangles):
             if topods_face.Orientation() == TopAbs_REVERSED:
                 face_triangles = face_triangles[:, (0, 2, 1)]
             triangles.append(face_triangles + (point_count - 1))

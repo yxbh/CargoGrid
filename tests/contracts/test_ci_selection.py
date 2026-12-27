@@ -96,7 +96,7 @@ def test_ci_completion_modules_import_without_cad_or_site_packages():
             "-c",
             f"import sys; sys.path.insert(0, {tools!r}); "
             "import test_selection, publish_guard; "
-            "assert not any(n == 'build123d' or n.startswith('OCP') for n in sys.modules)",
+            "assert not any(n == 'build123d' or n.startswith('nanocct') for n in sys.modules)",
         ],
         check=True,
         capture_output=True,

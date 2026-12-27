@@ -15,7 +15,7 @@ from math import asin, atan2, ceil, cos, degrees, hypot, sin
 from typing import ClassVar
 
 from build123d import Axis, CenterOf, Face, Location, Part, Solid, Wire
-from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
+from nanocct.BRepFilletAPI import BRepFilletAPI_MakeFillet
 
 from cargo_grid.interfaces import horizontal_edges, make_plug, prism, rectangle
 from cargo_grid.parameters import Interface

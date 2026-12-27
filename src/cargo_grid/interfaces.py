@@ -9,9 +9,8 @@ from functools import lru_cache
 from math import sqrt
 
 from build123d import Axis, Edge, Face, Location, Part, Plane, Solid, Vector, Wire
-from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
-from OCP.Standard import Standard_Failure
-from OCP.StdFail import StdFail_NotDone
+from nanocct.BRepFilletAPI import BRepFilletAPI_MakeFillet
+from nanocct.Standard import Standard_Failure
 
 from cargo_grid.parameters import Interface
 
@@ -127,7 +126,7 @@ def underside_fillet(shape: Part) -> Solid:
         operation.Add(1.0, edge.wrapped)
     try:
         result = Solid(operation.Shape()).fix()
-    except (Standard_Failure, StdFail_NotDone) as error:
+    except Standard_Failure as error:
         raise ValueError("could not solve the 1 mm underside fillet") from error
     if not result.is_valid or len(result.solids()) != 1:
         raise ValueError("underside fillet remained invalid after kernel topology repair")

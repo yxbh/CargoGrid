@@ -33,17 +33,21 @@ from build123d import (
     extrude,
     fillet,
 )
-from OCP.BRep import BRep_Builder, BRep_Tool
-from OCP.GeomAbs import GeomAbs_C0, GeomAbs_G1
-from OCP.OCP.collections import (
-    IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher,
-)
-from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
-from OCP.TopExp import TopExp
-from OCP.TopoDS import TopoDS
+from nanocct import TopoDS
+from nanocct.BRep import BRep_Builder, BRep_Tool
+from nanocct.GeomAbs import GeomAbs_C0, GeomAbs_G1
+from nanocct.NCollection import NCollection_IndexedDataMap, NCollection_List
+from nanocct.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
+from nanocct.TopAbs import TopAbs_EDGE, TopAbs_FACE
+from nanocct.TopExp import TopExp
+from nanocct.TopoDS import TopoDS_Shape
+from nanocct.TopTools import TopTools_ShapeMapHasher
 
 from cargo_grid.accessories import make_bidirectional_panel_connector
+
+EdgeFaceMap = NCollection_IndexedDataMap[
+    TopoDS_Shape, NCollection_List[TopoDS_Shape], TopTools_ShapeMapHasher
+]
 
 
 @dataclass(frozen=True)
@@ -507,7 +511,7 @@ def _fillet_exact(
 
 
 def _c0_edges(part: Part) -> list[Edge]:
-    edge_faces = IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher()
+    edge_faces = EdgeFaceMap()
     TopExp.MapShapesAndAncestors_s(
         part.wrapped,
         TopAbs_EDGE,
@@ -533,7 +537,7 @@ def _c0_edges(part: Part) -> list[Edge]:
 
 
 def _mark_geometrically_tangent_edges(part: Part) -> None:
-    edge_faces = IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher()
+    edge_faces = EdgeFaceMap()
     TopExp.MapShapesAndAncestors_s(
         part.wrapped,
         TopAbs_EDGE,
@@ -753,7 +757,7 @@ def _mark_outer_guide_tangency(
     part: Part,
     d: AdjustableStopDimensions = DIMENSIONS,
 ) -> None:
-    edge_faces = IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher()
+    edge_faces = EdgeFaceMap()
     TopExp.MapShapesAndAncestors_s(
         part.wrapped,
         TopAbs_EDGE,

@@ -14,7 +14,7 @@ from contracts.test_prepared_export import (
     assert_serialized_closed,
     stl_triangles,
 )
-from OCP.BRepAdaptor import BRepAdaptor_Surface
+from nanocct.BRepAdaptor import BRepAdaptor_Surface
 
 from cargo_grid import Rod, RodBrace, make_rod, prepared
 from cargo_grid.accessories import accessory_datums, make_accessory

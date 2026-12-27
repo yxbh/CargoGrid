@@ -3,9 +3,9 @@
 from math import inf
 
 from build123d import Box, Location, Part, Vector
-from OCP.BRepClass3d import BRepClass3d_SolidClassifier
-from OCP.gp import gp_Pnt
-from OCP.TopAbs import TopAbs_IN
+from nanocct.BRepClass3d import BRepClass3d_SolidClassifier
+from nanocct.gp import gp_Pnt
+from nanocct.TopAbs import TopAbs_IN
 
 
 def prepared_contains(shapes, tolerance=1e-6):
