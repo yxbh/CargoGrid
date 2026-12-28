@@ -205,20 +205,15 @@ def record_fingerprints(args):
 
 
 def github(*arguments):
-    return subprocess.run(["gh", *arguments], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["gh", *arguments], check=True, stdout=subprocess.PIPE, text=True).stdout
 
 
 def fetch_previous(args):
-    """Download the last approved weekly parts when the cached map has no publication baseline.
+    """Download the parts of the newest successful weekly run on main, the approved baseline.
 
-    GitHub removes caches that go unused for a week, but keeps these artifacts for 90 days.
     A weekly run succeeds only when its fingerprints matched or were approved. Pull requests are
     left out: a fork can name its branch main and upload any artifact.
     """
-    cached = args.plan / "baseline.json"
-    if cached.is_file() and json.loads(cached.read_text()).get("publish"):
-        print("The cached map has a publication baseline")
-        return
     actions = f"repos/{args.repository}/actions"
     runs = []
     for event in ("schedule", "workflow_dispatch"):
@@ -236,9 +231,9 @@ def fetch_previous(args):
                 *("run", "download", str(run["id"]), "--repo", args.repository),
                 *("--pattern", "publish-*", "--dir", str(args.output)),
             )
-            print(f"Using the publication baseline saved by run {run['id']} ({run['created_at']})")
+            print(f"Comparing with the fingerprints of run {run['id']} ({run['created_at']})")
             return
-    print("No saved publication baseline was found")
+    print("No successful weekly run still has its fingerprints")
 
 
 def combine_fingerprints(paths):
@@ -307,7 +302,6 @@ def main(argv=None):
     record.add_argument("--set", required=True, help="one public makerworld_exports.py set name")
     record.add_argument("--output", type=Path, required=True)
     earlier = sub.add_parser("previous")
-    earlier.add_argument("--plan", type=Path, required=True)
     earlier.add_argument("--repository", required=True, help="GitHub owner/name")
     earlier.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)

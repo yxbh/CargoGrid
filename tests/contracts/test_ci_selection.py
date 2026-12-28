@@ -253,16 +253,14 @@ def test_weekly_parts_need_complete_inventory_and_exact_reviewed_fingerprints(
         merge_fingerprints([], None, "", report)
 
 
-@pytest.mark.parametrize("saved", ["newest", "older", "none", "cached"])
-def test_lost_publication_baseline_comes_from_the_newest_saved_weekly_run(
-    tmp_path, monkeypatch, saved
-):
+@pytest.mark.parametrize("saved", ["newest", "older", "none"])
+def test_publication_baseline_comes_from_the_newest_saved_weekly_run(tmp_path, monkeypatch, saved):
     # Run 3 is a full run without published files; run 2 is the newest weekly run.
     runs = {
         "schedule": [{"id": 1, "created_at": "2026-01-03"}, {"id": 2, "created_at": "2026-01-10"}],
         "workflow_dispatch": [{"id": 3, "created_at": "2026-01-12"}],
     }
-    expired = {"newest": set(), "older": {2}, "none": {1, 2}, "cached": set()}[saved]
+    expired = {"newest": set(), "older": {2}, "none": {1, 2}}[saved]
     calls = []
 
     def github(*arguments):
@@ -279,20 +277,15 @@ def test_lost_publication_baseline_comes_from_the_newest_saved_weekly_run(
         return json.dumps({"artifacts": [{"name": name, "expired": run in expired}]})
 
     monkeypatch.setattr(publish_guard, "github", github)
-    plan, output = tmp_path / "plan", tmp_path / "previous"
-    write_json(plan / "baseline.json", {"publish": {"commit": "a"}} if saved == "cached" else {})
-    publish_guard.main(
-        ["previous", "--plan", str(plan), "--repository", "owner/name", "--output", str(output)]
-    )
+    output = tmp_path / "previous"
+    publish_guard.main(["previous", "--repository", "owner/name", "--output", str(output)])
     downloads = [call for call in calls if call[0] == "run"]
     assert [call[2] for call in downloads] == {"newest": ["2"], "older": ["1"]}.get(saved, [])
     assert all(call[-4:] == ("--pattern", "publish-*", "--dir", str(output)) for call in downloads)
-    assert bool(calls) == (saved != "cached")
 
 
-@pytest.mark.parametrize("cached", [False, True])
-def test_weekly_completion_compares_with_the_saved_baseline_only_when_none_is_cached(
-    tmp_path, monkeypatch, cached_mapping, cached
+def test_weekly_completion_compares_with_the_last_approved_run_without_a_cached_map(
+    tmp_path, monkeypatch, cached_mapping
 ):
     def published(value):
         return {
@@ -315,26 +308,22 @@ def test_weekly_completion_compares_with_the_saved_baseline_only_when_none_is_ca
     plan = {**cached_mapping, "weekly": True, "selected": [], "collection": []}
     write_json(tmp_path / "plan/plan.json", plan)
     (tmp_path / "plan/uv.lock").write_bytes(b"locked")
-    if cached:
-        write_json(tmp_path / "plan/baseline.json", {**plan, "publish": published("same")})
     split(tmp_path / "publish", "same")
-    split(tmp_path / "previous", "stale" if cached else "same")
+    split(tmp_path / "previous", "same")
     monkeypatch.setattr(selection, "snapshot", lambda root: plan["snapshot"])
     arguments = ["ci-complete"]
     for name in ("plan", "parts", "publish", "previous", "output"):
         arguments += [f"--{name}", str(tmp_path / name)]
     selection.main(arguments)
-    result = json.loads((tmp_path / "output/map.json").read_text())
-    assert result["publish"] == published("same")
+    assert "publish" not in json.loads((tmp_path / "output/map.json").read_text())
     report = json.loads((tmp_path / "fingerprint-report.json").read_text())
     assert report["changed"] == [] and report["previous_commit"] == cached_mapping["commit"]
-    if not cached:
-        split(tmp_path / "publish", "different")
-        with pytest.raises(ValueError, match="fingerprints changed"):
-            selection.main(arguments)
-        arguments[arguments.index("--previous") + 1] = str(tmp_path / "missing")
-        with pytest.raises(ValueError, match="no approved weekly fingerprints"):
-            selection.main(arguments)
+    split(tmp_path / "publish", "different")
+    with pytest.raises(ValueError, match="fingerprints changed"):
+        selection.main(arguments)
+    arguments[arguments.index("--previous") + 1] = str(tmp_path / "missing")
+    with pytest.raises(ValueError, match="no approved weekly fingerprints"):
+        selection.main(arguments)
 
 
 def test_publish_source_isolation_uses_each_archived_source_not_the_editable_install(tmp_path):
