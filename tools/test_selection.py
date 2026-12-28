@@ -744,11 +744,11 @@ def ci_complete(args):
     if failed:
         raise ValueError(f"selected tests did not pass: {', '.join(failed)}")
     if plan["weekly"]:
-        from publish_guard import merge_fingerprints
+        from publish_guard import combine_fingerprints, merge_fingerprints
 
-        mapping["publish"] = merge_fingerprints(
+        merge_fingerprints(
             sorted(args.publish.rglob("fingerprints.json")),
-            baseline.get("publish") if baseline else None,
+            combine_fingerprints(sorted(args.previous.rglob("fingerprints.json"))),
             args.approve,
             args.output.parent / "fingerprint-report.json",
         )
@@ -784,6 +784,7 @@ def main(argv=None):
     finish.add_argument("--plan", type=Path, required=True)
     finish.add_argument("--parts", type=Path, required=True)
     finish.add_argument("--publish", type=Path)
+    finish.add_argument("--previous", type=Path, help="parts of the last approved weekly run")
     finish.add_argument("--approve", default="")
     finish.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
