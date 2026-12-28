@@ -204,7 +204,44 @@ def record_fingerprints(args):
         )
 
 
-def merge_fingerprints(paths, previous, approval, report_path):
+def github(*arguments):
+    return subprocess.run(["gh", *arguments], check=True, capture_output=True, text=True).stdout
+
+
+def fetch_previous(args):
+    """Download the last approved weekly parts when the cached map has no publication baseline.
+
+    GitHub removes caches that go unused for a week, but keeps these artifacts for 90 days.
+    A weekly run succeeds only when its fingerprints matched or were approved. Pull requests are
+    left out: a fork can name its branch main and upload any artifact.
+    """
+    cached = args.plan / "baseline.json"
+    if cached.is_file() and json.loads(cached.read_text()).get("publish"):
+        print("The cached map has a publication baseline")
+        return
+    actions = f"repos/{args.repository}/actions"
+    runs = []
+    for event in ("schedule", "workflow_dispatch"):
+        query = f"branch=main&status=success&event={event}&per_page=100"
+        runs += json.loads(github("api", f"{actions}/workflows/ci.yml/runs?{query}"))[
+            "workflow_runs"
+        ]
+    for run in sorted(runs, key=lambda run: run["created_at"], reverse=True):
+        found = json.loads(github("api", f"{actions}/runs/{run['id']}/artifacts?per_page=100"))
+        if any(
+            artifact["name"].startswith("publish-") and not artifact["expired"]
+            for artifact in found["artifacts"]
+        ):
+            github(
+                *("run", "download", str(run["id"]), "--repo", args.repository),
+                *("--pattern", "publish-*", "--dir", str(args.output)),
+            )
+            print(f"Using the publication baseline saved by run {run['id']} ({run['created_at']})")
+            return
+    print("No saved publication baseline was found")
+
+
+def combine_fingerprints(paths):
     fingerprints_by_name = {}
     result = None
     for path in paths:
@@ -217,8 +254,13 @@ def merge_fingerprints(paths, previous, approval, report_path):
             raise ValueError("duplicate published variant in fingerprints")
         fingerprints_by_name.update(part["fingerprints"])
         result = part
+    return {**result, "fingerprints": fingerprints_by_name} if result else None
+
+
+def merge_fingerprints(paths, previous, approval, report_path):
+    result = combine_fingerprints(paths)
+    fingerprints_by_name = result["fingerprints"] if result else {}
     validate_inventory(fingerprints_by_name)
-    result["fingerprints"] = fingerprints_by_name
     changed = sorted(
         name
         for name in fingerprints_by_name.keys() | (previous or {}).get("fingerprints", {}).keys()
@@ -235,8 +277,14 @@ def merge_fingerprints(paths, previous, approval, report_path):
     }
     write_json(report_path, report)
     if changed and approval != approval_digest:
+        problem = (
+            f"weekly publish fingerprints changed: {changed}"
+            if previous
+            else "no approved weekly fingerprints were found to compare with, so it is unknown "
+            "whether the published files changed"
+        )
         raise ValueError(
-            f"weekly publish fingerprints changed: {changed}; review {report_path}, then "
+            f"{problem}; review {report_path}, then "
             f"approve this exact fingerprint set with approve_fingerprints={approval_digest}"
         )
     print(
@@ -258,7 +306,14 @@ def main(argv=None):
     record.add_argument("--printer", choices=("h2d", "x2d"), required=True)
     record.add_argument("--set", required=True, help="one public makerworld_exports.py set name")
     record.add_argument("--output", type=Path, required=True)
+    earlier = sub.add_parser("previous")
+    earlier.add_argument("--plan", type=Path, required=True)
+    earlier.add_argument("--repository", required=True, help="GitHub owner/name")
+    earlier.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command == "previous":
+        fetch_previous(args)
+        return 0
     if args.command == "compare":
         if args.jobs < 1:
             parser.error("--jobs must be positive")

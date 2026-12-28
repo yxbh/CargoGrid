@@ -272,10 +272,15 @@ jobs:
         with:
           python-version: ${{ needs.plan.outputs.python }}
           enable-cache: false
+      - name: Fetch the last approved fingerprints if the cached ones are gone
+        if: needs.plan.outputs.weekly == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --no-project python tools/publish_guard.py previous --plan .local/ci-plan --repository "$GITHUB_REPOSITORY" --output .local/previous
       - name: Validate exact coverage and refresh the map only after success
         env:
           APPROVAL: ${{ inputs.approve_fingerprints }}
-        run: uv run --no-project python tools/test_selection.py ci-complete --plan .local/ci-plan --parts .local/parts --publish .local/publish --approve "$APPROVAL" --output .local/test-map
+        run: uv run --no-project python tools/test_selection.py ci-complete --plan .local/ci-plan --parts .local/parts --publish .local/publish --previous .local/previous --approve "$APPROVAL" --output .local/test-map
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() && hashFiles('.local/fingerprint-report.json') != '' }}
         with:
